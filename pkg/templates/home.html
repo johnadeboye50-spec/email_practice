@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eff6ff, #f8fafc);
+            color: #111827;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #111827;
+        }
+
+        p {
+            color: #4b5563;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        a {
+            display: inline-block;
+            text-decoration: none;
+            background: #2563eb;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        a:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="badge">Welcome</div>
+        <h1>You are logged in</h1>
+        <p>This is a simple home page for your email-practice project.</p>
+
+        {% if session.get('id') %}
+        <form method="post" action="{{ url_for('logout') }}" style="margin-top: 12px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit"
+                style="width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-weight: 600; cursor: pointer;">Logout</button>
+        </form>
+        {% endif %}
+
+        <a href="/login" style="margin-top: 12px;">Go back to login</a>
+    </div>
+</body>
+
+</html>
