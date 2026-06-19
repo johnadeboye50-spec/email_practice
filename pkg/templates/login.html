@@ -2,105 +2,179 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login • Email Practice</title>
   <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --brand: #2563eb;
+      --danger: #ef4444
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f7fb;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
       margin: 0;
+      font-family: Inter, system-ui, Segoe UI, Arial;
+      background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      color: #0f172a
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px
     }
 
     .card {
       width: 100%;
-      max-width: 380px;
-      background: #fff;
+      max-width: 420px;
+      background: var(--card);
       border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      padding: 28px;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+      padding: 28px
     }
 
-    h2 {
-      margin-top: 0;
-      margin-bottom: 8px;
-      font-size: 24px;
-      color: #1f2937;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px
     }
 
-    p {
-      margin-top: 0;
-      margin-bottom: 18px;
-      color: #6b7280;
-      font-size: 14px;
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: var(--brand);
+      border-radius: 8px;
+      display: inline-block
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0 0 6px
+    }
+
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted)
+    }
+
+    .form-group {
+      margin-bottom: 14px
     }
 
     label {
       display: block;
       margin-bottom: 6px;
-      color: #374151;
       font-weight: 600;
-      font-size: 14px;
+      color: #0f172a;
+      font-size: 14px
     }
 
-    input {
+    input[type=email],
+    input[type=password] {
       width: 100%;
-      box-sizing: border-box;
       padding: 12px;
-      border: 1px solid #d1d5db;
+      border: 1px solid #e6edf6;
       border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 14px;
+      font-size: 14px
     }
 
-    button {
+    .btn {
+      display: inline-block;
       width: 100%;
       padding: 12px;
-      border: none;
       border-radius: 8px;
-      background: #2563eb;
+      border: 0;
+      background: var(--brand);
       color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
+      font-weight: 700;
+      cursor: pointer
     }
 
-    button:hover {
-      background: #1d4ed8;
+    .muted-link {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600
+    }
+
+    .flash {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px
+    }
+
+    .flash.error {
+      background: #fee2e2;
+      color: #991b1b
+    }
+
+    .flash.success {
+      background: #ecfeff;
+      color: #064e3b
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px
+    }
+
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px
     }
   </style>
 </head>
 
 <body>
-  <div class="card">
-    <h2>Login</h2>
-    <p>Enter your email and password.</p>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, message in messages %}
-    <p style="color: {{ 'red' if category == 'error' else 'green' }}; margin-bottom: 12px; font-size: 13px;">
-      {{ message }}
-    </p>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
-
-    <form method="post" action="{{ url_for('login') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" placeholder="you@example.com" required />
-
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" placeholder="••••••••" required />
-
-      <button type="submit">Login</button>
-    </form>
+  <div class="container">
+    <div class="card">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <h1>Email Practice</h1>
+          <div class="lead">Sign in to continue</div>
+        </div>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash {% if category == 'error' %}error{% else %}success{% endif %}">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" required />
+        </div>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+      <div class="actions">
+        <a class="muted-link" href="{{ url_for('register') }}">Create account</a>
+        <a class="muted-link" href="#">Forgot password?</a>
+      </div>
+      <footer>
+        <div>By continuing you agree to the project terms.</div>
+      </footer>
+    </div>
   </div>
 </body>
 

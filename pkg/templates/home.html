@@ -2,42 +2,33 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Home</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Home • Email Practice</title>
     <style>
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #eff6ff, #f8fafc);
-            color: #111827;
+            font-family: Inter, system-ui, Arial;
+            background: linear-gradient(180deg, #f8fafc, #eef2ff);
+            color: #0f172a
+        }
+
+        .wrap {
             min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
+            padding: 24px
         }
 
         .card {
             width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
-            padding: 30px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 28px;
-            margin-top: 0;
-            margin-bottom: 10px;
-            color: #111827;
-        }
-
-        p {
-            color: #4b5563;
-            line-height: 1.5;
-            margin-bottom: 18px;
+            max-width: 520px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(2, 6, 23, 0.06);
+            padding: 32px;
+            text-align: center
         }
 
         .badge {
@@ -45,43 +36,67 @@
             background: #dbeafe;
             color: #1d4ed8;
             border-radius: 999px;
-            padding: 6px 10px;
-            font-size: 13px;
+            padding: 6px 12px;
             font-weight: 700;
-            margin-bottom: 14px;
+            margin-bottom: 12px
         }
 
-        a {
+        h1 {
+            margin: 6px 0 8px;
+            font-size: 24px
+        }
+
+        p {
+            color: #475569;
+            margin-bottom: 18px
+        }
+
+        .btn {
             display: inline-block;
-            text-decoration: none;
-            background: #2563eb;
-            color: #fff;
             padding: 10px 16px;
             border-radius: 8px;
-            font-weight: 600;
+            background: #2563eb;
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none
         }
 
-        a:hover {
-            background: #1d4ed8;
+        .btn.logout {
+            background: #ef4444
+        }
+
+        .meta {
+            margin-top: 16px;
+            color: #64748b
         }
     </style>
 </head>
 
 <body>
-    <div class="card">
-        <div class="badge">Welcome</div>
-        <h1>You are logged in</h1>
-        <p>This is a simple home page for your email-practice project.</p>
-
-        {% if session.get('id') %}
-        <form method="post" action="{{ url_for('logout') }}" style="margin-top: 12px;">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button type="submit"
-                style="width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-weight: 600; cursor: pointer;">Logout</button>
-        </form>
-        {% endif %}
-
-        <a href="/login" style="margin-top: 12px;">Go back to login</a>
+    <div class="wrap">
+        <div class="card">
+            <div class="badge">Welcome</div>
+            <h1>Your Account</h1>
+            <p>This is a simple home page for your email-practice project.</p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div
+                style="margin-bottom:12px;padding:10px;border-radius:8px;background:{{ 'rgba(254,226,226,0.6)' if category=='error' else 'rgba(236,253,245,0.6)' }};color:{{ '#991b1b' if category=='error' else '#065f46' }}">
+                {{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+            {% if session.get('id') %}
+            <form method="post" action="{{ url_for('logout') }}" style="margin:0 auto;max-width:240px">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="btn logout" type="submit">Logout</button>
+            </form>
+            {% else %}
+            <a class="btn" href="{{ url_for('login') }}">Sign in</a>
+            {% endif %}
+            <div class="meta">Need to change your email settings? Edit your account details in the app.</div>
+        </div>
     </div>
 </body>
 
