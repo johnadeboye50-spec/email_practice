@@ -48,6 +48,16 @@ def send_verification_message(to_email,verify_link,expiry_hours=24):
      )
      return send_email(to_email, "Verify your email", body)
 
-
+def send_password_reset_message(to_email,reset_link,expiry_hours=1):
+    """send a password reset email with a reset link"""
+    body = (
+        "You requested a password reset. \n \n"
+        "Click the link bellow to reset your password.\n"
+        f"{reset_link} \n\n"
+        f"This link expires in {expiry_hours} hour (s)\n\n"
+        "If you did not request this, egnore this email \n"
+        "Your password will be unchanged"
+    )
+    return send_email(to_email,"Reset your password", body)
 
 

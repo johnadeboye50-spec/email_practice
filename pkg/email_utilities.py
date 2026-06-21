@@ -5,7 +5,7 @@ from flask import render_template,redirect, request,url_for,flash,session
 from werkzeug.security import generate_password_hash, check_password_hash
 from pkg import app
 from pkg.models import db,User
-from pkg.email_verification_helpers import generate_email_token, send_email, send_verification_message 
+from pkg.email_verification_helpers import generate_email_token, send_email, send_verification_message, send_password_reset_message 
 
 def send_verification_email(user):
     token = generate_email_token()
@@ -16,6 +16,15 @@ def send_verification_email(user):
     verify_link = (url_for("verify_user_email", token=token, _external=True))
     return send_verification_message(user.email,verify_link, expiry_hours=24)
 
+def send_password_reset_email(user):
+    token = generate_email_token()
+    user.password_reset_token = token
+    user.password_reset_expires_at = datetime.utcnow() + timedelta(hours=1)
+    db.session.commit()
+
+    reset_link = (url_for('verify_user_password_email',token=token, _external=True))
+    return send_password_reset_message(user.email,reset_link,expiry_hours=1)
+
 
 @app.route('/')
 def home():
@@ -23,6 +32,9 @@ def home():
 
 @app.route('/register/', methods=['GET', 'POST'])
 def register():
+    # Registration flow
+    # Handles user registration and email verification
+
     if request.method == 'POST':
         email = request.form.get('email')
         existing_user = User.query.filter_by(email=email).first()
@@ -30,9 +42,9 @@ def register():
             flash("Email already exists", category='error')
             return redirect(url_for('register'))
         
-        password = request.form.get('password')
+        password = request.form.get('password')        
         if not email or not password:
-            flash('all fiead are required', category='error')
+            flash('All fields are required.', category='error')
             return redirect(url_for('register'))
 
         to_bestored = generate_password_hash(password)
@@ -43,7 +55,7 @@ def register():
 
         send_ok = send_verification_email(user)
         if send_ok:
-            flash('Registration successfull, please chect your email to verify your account.', category='success')
+            flash('Registration successful, please check your email to verify your account.', category='success')
         else:
             flash('Registration successful but email could not be sent. Please contact support.', category='error')
         return redirect(url_for('login'))
@@ -87,11 +99,11 @@ def verify_user_email(token):
         return redirect(url_for('login'))
     
     if user.email_verified:
-        flash('Email already verified pls login.',category='info')
+        flash('Email already verified. Please login.', category='info')
         return redirect(url_for('login'))
     
     if user.email_verification_expires_at and user.email_verification_expires_at < datetime.utcnow():
-        flash('Verification link expired. Please request a new one.')
+        flash('Verification link expired. Please request a new one.', category='error')
         return redirect(url_for('login'))
     
     user.email_verified = True
@@ -100,7 +112,7 @@ def verify_user_email(token):
     user.email_verification_expires_at = None
     db.session.commit()
 
-    flash('Email verification successful, You can now login', category='success')
+    flash('Email verification successful. You can now login.', category='success')
     return redirect(url_for('login'))
 
 @app.route('/user/resend-verification/', methods=['GET','POST'])
@@ -116,25 +128,88 @@ def resend_user_verification():
     
     user = User.query.filter_by(email=email).first()
     if not user:
-        flash('no user accound found with your email', category='error')
+        flash('No user account found with that email.', category='error')
         return redirect(url_for('login'))
     
     if user.email_verified:
-        flash('Email already verified, Please login', category='info')
+        flash('Email already verified. Please login.', category='info')
         return redirect(url_for('login'))
     
     send_ok = send_verification_email(user)
     if send_ok:
-        flash('Verification email sent, please check your inbox',category='success')
+        flash('Verification email sent. Please check your inbox.', category='success')
     else:
-        flash('verification email could not be sent', category='error')
+        flash('Verification email could not be sent.', category='error')
 
     return redirect(url_for('login'))
 
+@app.route('/forgot_password/', methods=['GET','POST'])
+def forgot_password():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        
+        record = User.query.filter(User.email==email).first()
+        if record:
+            send_ok = send_password_reset_email(record)
+            if send_ok:
+                flash('Password reset link sent successfully. Please check your email.', category='success')
+                return redirect(url_for('login'))
+            else:
+                flash('Password reset email could not be sent. Please contact support.', category='error')
+        else:
+            flash('No account found with that email.', category='error')
+            return redirect(url_for('forgot_password'))
+    return render_template('forgot_password.html')
 
+@app.get('/user/verify-password/<token>')
+def verify_user_password_email(token):
+    if not token:
+        flash('Invalid password reset link.', category='error')
+        return redirect(url_for('forgot_password'))
     
+    user =User.query.filter_by(password_reset_token=token).first()
+    if not user:
+        flash('Password reset link is invalid or expired.', category='error')
+        return redirect(url_for('forgot_password'))
+    
+    if user.password_reset_expires_at and user.password_reset_expires_at < datetime.utcnow():
+        flash('Password reset link expired. Please request a new one.', category='error')
+        return redirect(url_for('forgot_password'))
+    
+    return redirect(url_for('password_reset',token=token))
 
+@app.route('/password-reset/<token>/', methods=['GET', 'POST'])
+def password_reset(token):
+    user = User.query.filter_by(password_reset_token=token).first()
+    if not user:
+        flash('Invalid password reset link.', category='error')
+        return redirect(url_for('forgot_password'))
 
+    if user.password_reset_expires_at and user.password_reset_expires_at < datetime.utcnow():
+        flash('Password reset link expired. Please request a new one.', category='error')
+        return redirect(url_for('forgot_password'))
+
+    if request.method == 'POST':
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+
+        if not password or not confirm_password:
+            flash('Please enter both password fields.', category='error')
+            return render_template('reset_password.html', token=token)
+
+        if password != confirm_password:
+            flash('Passwords do not match.', category='error')
+            return render_template('reset_password.html', token=token)
+
+        user.password_hash = generate_password_hash(password)
+        user.password_reset_token = None
+        user.password_reset_expires_at = None
+        db.session.commit()
+
+        flash('Password changed successfully. You can now login.', category='success')
+        return redirect(url_for('login'))
+
+    return render_template('reset_password.html', token=token)
 @app.route('/logout/', methods=['GET', 'POST'])
 def logout():
     session.pop('id', None)
